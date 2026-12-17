@@ -83,8 +83,9 @@ def instance_mask_encoder(
     cx, cy, w, h, cls = _valid_gt_boxes(sample_id, preprocess)[instance_id]
     image = input_encoder(sample_id, preprocess)
     x0, x1, y0, y1 = _bbox_pixel_bounds(image, cx, cy, w, h)
-    mask = np.zeros(image.shape, dtype=np.float32)
-    mask[..., y0:y1, x0:x1] = 1.0
+    # One H x W grid: the engine applies the same grid to every channel (code-loader >= 1.0.224 rejects C x H x W).
+    mask = np.zeros(image.shape[-2:], dtype=np.float32)
+    mask[y0:y1, x0:x1] = 1.0
     crop = image[..., y0:y1, x0:x1]
     class_name = all_clss.get(int(cls), "Unknown Class")
     # Keep this key set identical across instances; the types are declared via
