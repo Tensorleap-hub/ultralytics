@@ -98,8 +98,8 @@ def false_positive_instances(
     for box in false_positive_boxes(sample_id, preprocess, predictions[DETECTION_PREDICTION],
                                     width, height):
         x0, x1, y0, y1 = box["x0"], box["x1"], box["y0"], box["y1"]
-        mask = np.zeros(image.shape, dtype=np.float32)
-        mask[..., y0:y1, x0:x1] = 1.0
+        mask = np.zeros((height, width), dtype=np.float32)  # one H x W grid, as the GT instance masks
+        mask[y0:y1, x0:x1] = 1.0
         crop = image[..., y0:y1, x0:x1]
         w, h = (x1 - x0) / width, (y1 - y0) / height
         instances.append(ElementInstance(
